@@ -1,14 +1,10 @@
 return {
   {
-    "nvim-lua/popup.nvim", -- An implementation of the Popup API from vim in Neovim
-  },
-  {
     "nvim-lua/plenary.nvim", -- Useful lua functions used by lots of plugins
   },
   {
-    "windwp/nvim-autopairs", -- Autopairs, integrates with both cmp and treesitter
+    "windwp/nvim-autopairs", -- Autopairs
     config = function()
-      -- Setup nvim-cmp.
       local npairs = require("nvim-autopairs")
 
       npairs.setup {
@@ -31,156 +27,11 @@ return {
           highlight_grey = "LineNr",
         },
       }
-
-      local cmp_autopairs = require "nvim-autopairs.completion.cmp"
-      local cmp = require("cmp")
-      cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done { map_char = { tex = "" } })
     end
   },
   {
     "famiu/bufdelete.nvim",
     config = function()
-    end
-  },
-  {
-    "hrsh7th/nvim-cmp",           -- The completion plugin
-    dependencies = {
-      "hrsh7th/cmp-buffer",       -- buffer completions
-      "hrsh7th/cmp-path",         -- path completions
-      "hrsh7th/cmp-cmdline",      -- cmdline completions
-      "saadparwaiz1/cmp_luasnip", -- snippet completions
-      "hrsh7th/cmp-nvim-lsp",
-      -- snippets
-      "L3MON4D3/LuaSnip",             --snippet engine
-      "rafamadriz/friendly-snippets", -- a bunch of snippets to use
-    },
-    config = function()
-      local cmp = require("cmp")
-
-      local luasnip = require("luasnip")
-
-      local kind_icons = require("config.icons").kind
-
-      require("luasnip.loaders.from_vscode").lazy_load()
-      require("luasnip.loaders.from_snipmate").lazy_load()
-
-      local cmp_style = "atom" -- either default, atom
-      local field_arrangement = {
-        default = { "abbr", "kind", "menu" },
-        atom = { "kind", "abbr", "menu" },
-      }
-      local formatting_style = {
-        -- default fields order i.e completion word + item.kind + item.kind icons
-        fields = field_arrangement[cmp_style] or { "abbr", "kind", "menu" },
-
-        format = function(_, item)
-          local icon = (kind_icons[item.kind]) or ""
-
-          if cmp_style == "atom" then
-            icon = " " .. icon .. " "
-            item.menu = "   (" .. item.kind .. ")"
-            item.kind = icon
-          else
-            icon = (" " .. icon .. " ")
-            item.kind = string.format("%s %s", icon, item.kind)
-          end
-
-          return item
-        end,
-      }
-      local function border(hl_name)
-        return {
-          { "╭", hl_name },
-          { "─", hl_name },
-          { "╮", hl_name },
-          { "│", hl_name },
-          { "╯", hl_name },
-          { "─", hl_name },
-          { "╰", hl_name },
-          { "│", hl_name },
-        }
-      end
-      -- find more here: https://www.nerdfonts.com/cheat-sheet
-
-      cmp.setup {
-        enabled = function()
-          return vim.api.nvim_buf_get_option(0, "buftype") ~= "prompt"
-        end,
-        view = {
-          entries = "custom" -- can be "custom", "wildmenu" or "native"
-        },
-        snippet = {
-          expand = function(args)
-            luasnip.lsp_expand(args.body) -- For `luasnip` users.
-          end,
-        },
-        mapping = {
-          ["<C-k>"] = cmp.mapping.select_prev_item(),
-          ["<C-j>"] = cmp.mapping.select_next_item(),
-          ["<C-y>"] = cmp.config.disable, -- Specify `cmp.config.disable` if you want to remove the default `<C-y>` mapping.
-          -- Accept currently selected item. If none selected, `select` first item.
-          -- Set `select` to `false` to only confirm explicitly selected items.
-          ["<CR>"] = cmp.mapping.confirm({ select = true }),
-          ["<Tab>"] = cmp.mapping(function(fallback)
-            if cmp.visible() then
-              cmp.select_next_item()
-            elseif luasnip.expand_or_jumpable() then
-              luasnip.expand_or_jump()
-            else
-              fallback()
-            end
-          end, {
-            "i",
-            "s",
-          }),
-          ["<S-Tab>"] = cmp.mapping(function(fallback)
-            if cmp.visible() then
-              cmp.select_prev_item()
-            elseif luasnip.jumpable(-1) then
-              luasnip.jump(-1)
-            else
-              fallback()
-            end
-          end, {
-            "i",
-            "s",
-          }),
-        },
-        formatting = formatting_style,
-        sources = {
-          { name = "nvim_lsp" },
-          { name = "luasnip" },
-          { name = "buffer" },
-          { name = "path" },
-          { name = "crates" }
-        },
-        confirm_opts = {
-          behavior = cmp.ConfirmBehavior.Replace,
-          select = false,
-        },
-        completion = {
-          completeopt = "menu,menuone"
-        },
-        window = {
-          completion =
-          {
-            scrollbar    = false,
-            winhighlight = "Normal:Cmpmenu,FloatBorder:Cmpmenu,CursorLine:PmenuSel,Search:None",
-            border       = border("CmpDocBorder"),
-            side_padding = 0,
-          },
-          documentation = { winhighlight = "Normal:CmpDoc", border = border("CmpDocBorder") },
-        }
-      }
-
-      -- Set configuration for git
-      cmp.setup.filetype("gitcommit", {
-        sources = cmp.config.sources({
-          { name = "cmp_git" }, -- You can specify the `cmp_git` source if you were installed it.
-        }, {
-          { name = "buffer" },
-        })
-      })
     end
   },
   {
@@ -192,23 +43,6 @@ return {
       require("Comment").setup {
         pre_hook = require("ts_context_commentstring.integrations.comment_nvim").create_pre_hook(),
       }
-    end
-  },
-  {
-    "amrbashir/nvim-docs-view",
-    lazy = true,
-    cmd = "DocsViewToggle",
-    opts = {
-      position = "right",
-      width = 60
-    }
-  },
-  {
-    "editorconfig/editorconfig-vim", -- editor config
-    config = function()
-      vim.cmd([[
-      let g:EditorConfig_exclude_patterns = ['fugitive://.*']
-    ]])
     end
   },
   {
@@ -237,29 +71,8 @@ return {
         excluded_filetypes = {},
         -- disables mark tracking for specific buftypes. default {}
         excluded_buftypes = {},
-        -- marks.nvim allows you to configure up to 10 bookmark groups, each with its own
-        -- sign/virttext. Bookmarks can be used to group together positions and quickly move
-        -- across multiple buffers. default sign is '!@#$%^&*()' (from 0 to 9), and
-        -- default virt_text is "".
-        bookmark_0 = {
-          sign = "⚑",
-          virt_text = "hello world",
-          -- explicitly prompt for a virtual line annotation when setting a bookmark from this group.
-          -- defaults to false.
-          annotate = false,
-        },
         mappings = {}
       }
-    end
-  },
-  {
-    "folke/neodev.nvim",
-    config = function()
-      local neodev = require("neodev")
-
-      neodev.setup({
-
-      })
     end
   },
   {
@@ -303,35 +116,13 @@ return {
 
       ufo.setup({
         fold_virt_text_handler = handler,
-        --[[ provider_selector = function(bufnr, filetype) ]]
-        --[[   return { "treesitter", "indent" } ]]
-        --[[ end ]]
       })
     end
   },
   {
     "kylechui/nvim-surround", -- Surround
     config = function()
-      local surround = require("nvim-surround")
-
-      surround.setup({
-        keymaps = {
-          -- vim-surround style keymaps
-          insert = "<C-g>s",
-          normal = "ys",
-          visual = "S",
-          visual_line = "gS",
-          delete = "ds",
-          change = "cs",
-        },
-        aliases = {
-          ["a"] = ">", -- Single character aliases apply everywhere
-          ["b"] = ")",
-          ["B"] = "}",
-          ["r"] = "]",
-          ["q"] = { '"', "'", "`" }, -- Table aliases only apply for changes/deletions
-        },
-      })
+      require("nvim-surround").setup()
     end
   },
   {
@@ -441,53 +232,14 @@ return {
             },
           },
         },
-        pickers = {
-          -- Default configuration for builtin pickers goes here:
-          -- picker_name = {
-          --   picker_config_key = value,
-          --   ...
-          -- }
-          -- Now the picker_config_key will be applied every time you call this
-          -- builtin picker
-        },
         extensions = {
-          ["ui-select"] = {
-            require("telescope.themes").get_dropdown {
-              -- even more opts
-              width = 0.8,
-              previewer = true,
-              prompt_title = false,
-              borderchars = {
-                { "─", "│", "─", "│", "┌", "┐", "┘", "└" },
-                prompt = { "─", "│", " ", "│", "┌", "┐", "│", "│" },
-                results = { "─", "│", "─", "│", "├", "┤", "┘", "└" },
-                preview = { "─", "│", "─", "│", "┌", "┐", "┘", "└" },
-              },
-            }
-          },
           fzf = {
-            --[[
-              | Token     | Match type                 | Description                          |
-              | --------- | -------------------------- | ------------------------------------ |
-              | `sbtrkt`  | fuzzy-match                | Items that match `sbtrkt`            |
-              | `'wild`   | exact-match (quoted)       | Items that include `wild`            |
-              | `^music`  | prefix-exact-match         | Items that start with `music`        |
-              | `.mp3$`   | suffix-exact-match         | Items that end with `.mp3`           |
-              | `!fire`   | inverse-exact-match        | Items that do not include `fire`     |
-              | `!^music` | inverse-prefix-exact-match | Items that do not start with `music` |
-              | `!.mp3$`  | inverse-suffix-exact-match | Items that do not end with `.mp3`    |
-              ]]
             fuzzy = true,                   -- false will only do exact matching
             override_generic_sorter = true, -- override the generic sorter
             override_file_sorter = true,    -- override the file sorter
             case_mode = "smart_case",       -- or "ignore_case" or "respect_case"
-            -- the default case_mode is "smart_case"
           },
-          themes = {},
-          terms = {}
         },
-        preview = {
-        }
       }
 
       telescope.load_extension("fzf")
@@ -506,7 +258,6 @@ return {
       local info_yellow = "#FFCC66"
       local hint_blue = "#4FC1FF"
       local perf_purple = "#7C3AED"
-      -- local note_green = '#10B981'
 
       todo_comments.setup {
         signs = true,      -- show icons in the signs column
@@ -517,7 +268,6 @@ return {
             icon = icons.ui.Bug,                        -- icon used for the sign, and in search results
             color = error_red,                          -- can be a hex color, or a named color (see below)
             alt = { "FIXME", "BUG", "FIXIT", "ISSUE" }, -- a set of other keywords that all map to this FIX keywords
-            -- signs = false, -- configure signs for some keywords individually
           },
           TODO = { icon = icons.ui.Check, color = hint_blue, alt = { "TIP" } },
           HACK = { icon = icons.ui.Fire, color = warning_orange },
@@ -525,27 +275,19 @@ return {
           PERF = { icon = icons.ui.Dashboard, color = perf_purple, alt = { "OPTIM", "PERFORMANCE", "OPTIMIZE" } },
           NOTE = { icon = icons.ui.Note, color = info_yellow, alt = { "INFO" } },
         },
-        -- merge_keywords = true, -- when true, custom keywords will be merged with the defaults
         -- highlighting of the line containing the todo comment
-        -- * before: highlights before the keyword (typically comment characters)
-        -- * keyword: highlights of the keyword
-        -- * after: highlights after the keyword (todo text)
         highlight = {
           multiline = true,
           multiline_pattern = "^.", -- lua pattern to match the next multiline from the start of the matched keyword
           multiline_context = 10,   -- extra lines that will be re-evaluated when changing a line
           before = "",              -- "fg" or "bg" or empty
-          -- keyword = "wide",
-          -- "fg", "bg", "wide" or empty. (wide is the same as bg, but will also highlight surrounding characters)
-          keyword = "fg",
-          after = "fg",                    -- "fg" or "bg" or empty
+          keyword = "fg",           -- "fg", "bg", "wide" or empty
+          after = "fg",             -- "fg" or "bg" or empty
           pattern = [[.*<(KEYWORDS)\s*:]], -- pattern or table of patterns, used for highlightng (vim regex)
           comments_only = true,            -- uses treesitter to match keywords in comments only
           max_line_len = 400,              -- ignore lines longer than this
           exclude = {},                    -- list of file types to exclude highlighting
         },
-        -- list of named colors where we try to extract the guifg from the
-        -- list of hilight groups or use the hex color if hl not found as a fallback
         colors = {
           error = { "LspDiagnosticsDefaultError", "ErrorMsg", "#DC2626" },
           warning = { "LspDiagnosticsDefaultWarning", "WarningMsg", "#FBBF24" },
@@ -567,7 +309,6 @@ return {
           -- regex that will be used to match keywords.
           -- don't replace the (KEYWORDS) placeholder
           pattern = [[\b(KEYWORDS):]], -- ripgrep regex
-          -- pattern = [[\b(KEYWORDS)\b]], -- match without the extra colon. You'll likely get false positives
         },
       }
 
@@ -621,40 +362,10 @@ return {
         node:toggle()
       end
 
-      local ncdu = Terminal:new({ cmd = "ncdu", hidden = true })
-
-      function _NCDU_TOGGLE()
-        ncdu:toggle()
-      end
-
-      local htop = Terminal:new({ cmd = "htop", hidden = true })
-
-      function _HTOP_TOGGLE()
-        htop:toggle()
-      end
-
       local python = Terminal:new({ cmd = "python", hidden = true })
 
       function _PYTHON_TOGGLE()
         python:toggle()
-      end
-
-      local glow = {
-        term = nil,
-        id = nil
-      }
-      glow.term = Terminal:new({
-        hidden = true,
-        float_opts = { border = "double" },
-        on_exit = function(_)
-          glow.id = nil
-        end
-      })
-      function _GLOW_TOGGLE()
-        local file = vim.fn.expand("%")
-        glow.term:toggle()
-        glow.term:send("glow " .. file .. " -p")
-        glow.id = glow.term.job_id
       end
 
       -- magit
@@ -682,39 +393,25 @@ return {
   },
   {
     "nvim-treesitter/nvim-treesitter",
-    build = ":TSUpdate",
-    dependencies = {
-    },
+    build = ":TSInstall c cpp cmake lua vimdoc bash markdown markdown_inline",
     config = function()
-      local configs = require("nvim-treesitter.configs")
+      require("nvim-treesitter").setup({})
 
-      require "nvim-treesitter.install".compilers = { "clang" }
-
-      configs.setup {
-        -- A list of parser names, or "all"
-        ensure_installed = { "c", "lua", "cpp", "bash", "bibtex", "clojure", "css", "gitignore", "gitcommit", "git_rebase", "gitattributes", "json", "python", "scss", "scheme", "sql", "toml", "typescript", "yaml", "rust", "vue", "javascript", "markdown", "markdown_inline", "haskell", "tsx", "vimdoc", "cmake" },
-        auto_install = false,
-        sync_install = false,                  -- install languages synchronously (only applied to `ensure_installed`)
-        ignore_install = { "hack", "rnoweb" }, -- List of parsers to ignore installing
-        autopairs = {
-          enable = true,
-        },
-        highlight = {
-          enable = true,    -- false will disable the whole extension
-          disable = { "" }, -- list of language that will be disabled
-          additional_vim_regex_highlighting = true,
-        },
-        indent = { enable = true, disable = { "yaml" } },
-      }
+      -- Enable treesitter highlight and indent for supported filetypes
+      -- (new nvim-treesitter API: modules were replaced by core APIs)
+      vim.api.nvim_create_autocmd("FileType", {
+        pattern = { "c", "cpp", "cmake", "lua", "vimdoc", "bash", "markdown" },
+        callback = function(args)
+          pcall(vim.treesitter.start, args.buf)
+          vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end,
+      })
     end
   },
   {
     "folke/trouble.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     opts = {
-      -- your configuration comes here
-      -- or leave it empty to use the default settings
-      -- refer to the configuration section below
       position = "bottom", -- position of the list can be: bottom, top, left, right
       height = 10, -- height of the trouble list when position is top or bottom
       width = 50, -- width of the list when position is left or right
@@ -727,9 +424,6 @@ return {
       padding = true, -- add an extra new line on top of the list
       cycle_results = true, -- cycle item list when reaching beginning or end of list
       action_keys = {
-        -- key mappings for actions in the trouble list
-        -- map to {} to remove a mapping, for example:
-        -- close = {},
         close = "q",                                                                        -- close the list
         cancel = "<esc>",                                                                   -- cancel the preview and get back to your last window / buffer / cursor
         refresh = "r",                                                                      -- manually refresh
@@ -803,9 +497,6 @@ return {
         {"<leader>d", group = "+debug" },
         {"<leader>f", group = "+find" },
         {"<leader>g", group = "+git" },
-        {"<leader>l", group = "+lsp" },
-        {"<leader>m", group = "+markdown" },
-        {"<leader>r", group = "+rust" },
         {"<leader>t", group = "+terminal" },
         {"<leader>w", group = "+window" },
         {"<leader>x", group = "+trouble" },

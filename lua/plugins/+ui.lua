@@ -25,12 +25,6 @@ return {
     end
   },
   {
-    "norcalli/nvim-colorizer.lua",
-    config = function()
-      require "colorizer".setup()
-    end
-  },
-  {
     "rcarriga/nvim-notify", -- tree view
     config = function()
       require("notify").setup({
@@ -44,7 +38,6 @@ return {
       local lualine = require("lualine")
 
       local cmake = require("cmake-tools")
-      local mdp = require("mdp")
 
       -- Credited to [evil_lualine](https://github.com/nvim-lualine/lualine.nvim/blob/master/examples/evil_lualine.lua)
       local conditions = {
@@ -200,12 +193,6 @@ return {
         fmt = string.upper, -- I'm not sure why it's upper case either ;)
         cond = conditions.hide_in_width,
         color = { fg = colors.fg, gui = "bold" },
-      }
-
-      ins_left {
-        function()
-          return mdp.status()
-        end,
       }
 
       ins_left {

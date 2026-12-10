@@ -154,16 +154,6 @@ keymap("n", "<leader>gR", "<cmd>lua require 'gitsigns'.reset_buffer()<CR>", { de
 keymap("n", "<leader>gs", "<cmd>lua require 'gitsigns'.stage_hunk()<CR>", { desc = "Stage Hunk" })
 keymap("n", "<leader>gu", "<cmd>lua require 'gitsigns'.undo_stage_hunk()<CR>", { desc = "Undo Stage Hunk" })
 
--- lsp
-keymap("n", "<leader>la", vim.lsp.buf.code_action, { desc = "Code Action" })
-keymap("n", "<leader>lf", "<cmd>lua vim.lsp.buf.format({async=true})<CR>", { desc = "Format" })
-keymap("n", "<leader>ll", "<cmd>lua vim.lsp.codelens.run()<CR>", { desc = "Codelens Action" })
-keymap("n", "<leader>lr", vim.lsp.buf.rename, { desc = "Rename" })
-
--- markdown
-keymap("n", "<leader>mp", "<Plug>MarkdownPreview", { desc = "Preview Markdown" })
-keymap("n", "<leader>ms", "<Plug>MarkdownPreviewStop", { desc = "Stop Preview Markdown" })
-
 -- compile
 keymap("n", "<leader>:", function()
   vim.ui.input({ prompt = "Compile command: " }, function(input)
@@ -187,7 +177,6 @@ end, { silent = true, desc = "Compile" })
 keymap("n", "<leader>e", "<cmd>lua _MAGIT_TOGGLE()<CR>", { desc = "Magit" })
 keymap("n", "<leader>tn", "<cmd>lua _NODE_TOGGLE()<CR>", { desc = "Node" })
 keymap("n", "<leader>tp", "<cmd>lua _PYTHON_TOGGLE()<CR>", { desc = "Python" })
-keymap("n", "<leader>tg", "<cmd>lua _GLOW_TOGGLE()<CR>", { desc = "Preview markdown" })
 keymap("n", "<leader>tf", "<cmd>ToggleTerm direction=float<CR>", { desc = "Float" })
 keymap("n", "<leader>th", "<cmd>ToggleTerm size=10 direction=horizontal<CR>", { desc = "Horizontal" })
 keymap("n", "<leader>tv", "<cmd>ToggleTerm size=80 direction=vertical<CR>", { desc = "Vertical" })
@@ -205,14 +194,6 @@ keymap("n", "<leader>xl", function() require("trouble").toggle("lsp_references")
 ---------------------------------- Insert Mode --------------------------
 -- Debug
 keymap("i", "<F5>", function() require "dap".toggle_breakpoint() end, { silent = true })
-
--- Rename
-keymap(
-  "i",
-  "<F2>",
-  vim.lsp.buf.rename,
-  { silent = true, desc = "rename" }
-)
 
 keymap("i", "<A-Down>", "<Esc>:m .+1<cr>==gi", { desc = "Move down" })
 keymap("i", "<A-Up>", "<Esc>:m .-2<cr>==gi", { desc = "Move up" })
