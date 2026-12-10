@@ -128,7 +128,6 @@ return {
   {
     "nvim-telescope/telescope.nvim",
     dependencies = {
-      "nvim-telescope/telescope-dap.nvim",
       { "nvim-telescope/telescope-fzf-native.nvim", build = "cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release && cmake --install build --prefix build" },
     },
     config = function()
@@ -243,7 +242,6 @@ return {
       }
 
       telescope.load_extension("fzf")
-      telescope.load_extension("dap")
     end
   },
   {
@@ -494,7 +492,6 @@ return {
         mode = { "n" },
         { "<leader>b", group = "+buffers" },
         {"<leader>c", group = "+cmake" },
-        {"<leader>d", group = "+debug" },
         {"<leader>f", group = "+find" },
         {"<leader>g", group = "+git" },
         {"<leader>t", group = "+terminal" },
